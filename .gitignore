@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+# Local config / secrets (never commit)
+.env
+*.json.secret
+client_secret*.json
+token_*.json
+# Runtime data (jobs, cache, downloads). Reports of experiments live in experiments/results
+data/
+tmp/
+*.log

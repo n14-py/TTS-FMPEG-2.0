@@ -52,6 +52,16 @@ def test_el_tema_separa_autos_de_otros_aranceles():
     assert not mentions_topic("Author: The White House. Executive Order on tariffs, Liberation Day", headline)
 
 
+def test_ocr_lee_el_formato_nuevo_y_el_viejo():
+    from types import SimpleNamespace
+    from ttsfmpeg2.analysis.ocr import _triples
+    caja = [[0, 10], [20, 10], [20, 30], [0, 30]]
+    nuevo = SimpleNamespace(boxes=[caja], txts=("CNN",), scores=(0.9,))
+    assert _triples(nuevo) == [(caja, "CNN", 0.9)]
+    assert _triples(([[caja, "BBC", 0.8]], 0.1)) == [[caja, "BBC", 0.8]]
+    assert _triples(None) == []
+
+
 def test_el_credito_no_arrastra_el_codec():
     from ttsfmpeg2.licensing.policy import _short_title
     assert _short_title(

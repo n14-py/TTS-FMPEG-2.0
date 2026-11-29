@@ -48,8 +48,9 @@ def choose_for_download(cands: list[MediaCandidate], s: Settings, max_videos: in
         if c.pre_score < 0.35 and not c.meta.get("user_approved"):
             continue
         if c.kind == "video":
-            if c.duration and c.duration > s.max_analysis_minutes * 60:
-                c.status_reasons.append(f"duración {c.duration/60:.0f} min > tope de análisis")
+            cap = min(s.max_analysis_minutes, s.max_video_minutes) * 60
+            if c.duration and c.duration > cap:
+                c.status_reasons.append(f"duración {c.duration/60:.0f} min > tope de {cap/60:.0f} min")
                 continue
             key = norm(c.title)[:40]
             if key in seen:

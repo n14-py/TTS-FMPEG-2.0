@@ -65,12 +65,21 @@ def normalize_license(name: str = "", url: str = "", copyrighted: str | None = N
     return UNKNOWN, n
 
 
+def _short_title(title: str, limit: int = 90) -> str:
+    title = re.sub(r"\s*\([^)]*\)", "", title or "")
+    title = re.sub(r"[-–]\d+$", "", title)
+    title = " ".join(title.split())
+    if len(title) <= limit:
+        return title
+    return title[:limit].rsplit(" ", 1)[0] or title[:limit]
+
+
 def credit_line(c: MediaCandidate) -> str:
     """Línea de crédito legible (exigida por CC BY/SA; recomendada para dominio público)."""
     host = urlparse(c.page_url).netloc or c.source
     lic = c.license
     author = (lic.author or c.creator or "autor no indicado").strip()
-    parts = [f"«{c.title[:90]}»", author]
+    parts = [f"«{_short_title(c.title)}»", author]
     if lic.id not in (PD,) and lic.name:
         parts.append(lic.name)
     elif lic.id == PD:

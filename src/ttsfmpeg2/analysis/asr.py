@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import logging
 import tempfile
+import wave
 from pathlib import Path
+
+import numpy as np
 
 from ..util.proc import run
 
@@ -36,6 +39,12 @@ def has_audio(video: str) -> bool:
     return bool(r.stdout.strip())
 
 
+def _wav_audio(path: Path) -> np.ndarray:
+    with wave.open(str(path)) as handle:
+        frames = handle.readframes(handle.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def transcribe_windows(video: str, windows: list[tuple[float, float]], model_name: str = "base",
                        language: str | None = None, timeout: float = 900) -> dict:
     """Transcribe cada ventana (inicio, fin) y devuelve segmentos con tiempos absolutos."""
@@ -49,7 +58,8 @@ def transcribe_windows(video: str, windows: list[tuple[float, float]], model_nam
                      "-vn", "-ac", "1", "-ar", "16000", str(wav)], timeout=timeout, label="asr-audio")
             if not r.ok or not wav.exists():
                 continue
-            it, info = model.transcribe(str(wav), language=lang, beam_size=1, vad_filter=True,
+            # Se pasa el audio ya decodificado: el PyAV instalado no acepta metadata_errors.
+            it, info = model.transcribe(_wav_audio(wav), language=lang, beam_size=1, vad_filter=False,
                                         condition_on_previous_text=False, temperature=0.0)
             if lang is None and info.language_probability > 0.5:
                 lang, prob = info.language, info.language_probability

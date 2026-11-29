@@ -251,6 +251,8 @@ class ClipChoice:
     source_title: str = ""
     source_url: str = ""
     thumb: str = ""
+    path: str = ""  # fragmento local ya recortado
+    treatment: str = ""  # cover_lower: recorta el rótulo inferior y lo tapa con el crédito
     user_override: Optional[str] = None  # accepted|rejected (decisión humana)
 
     @property

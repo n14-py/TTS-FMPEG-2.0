@@ -21,27 +21,21 @@ from ttsfmpeg2.pipeline import produce
 # date es el día del hecho, en formato AAAA-MM-DD.
 NOTICIAS = [
     {
-        "id": "ueno-bank",
-        "title": "Paraguay: imputan a un exministro de Economía por presunto lavado de dinero en el caso Ueno Bank",
-        "date": "2026-11-28",
+        "id": "trump-zelenski-paz",
+        "title": "Ucrania: Zelenski rechaza un acuerdo de paz impulsado por Trump y advierte que no aceptará pagar por la guerra de Rusia",
+        "date": "2026-11-29",
         "body": (
-            "La Fiscalía de Paraguay imputó este sábado 28 de noviembre de 2026 al exministro de Economía "
-            "Carlos Fernández Valdovinos, en el marco de las investigaciones relacionadas con el caso Ueno Bank. "
-            "El exfuncionario, quien formó parte del Gobierno del expresidente Santiago Peña entre 2023 y 2026, "
-            "enfrenta imputaciones por presuntos delitos de administración en provecho propio, lavado de activos, "
-            "cohecho pasivo agravado y asociación criminal. "
-            "La investigación busca esclarecer posibles irregularidades vinculadas a operaciones financieras "
-            "y responsabilidades dentro de uno de los casos que ha generado repercusión en el ámbito político "
-            "y económico paraguayo. "
-            "La imputación representa un nuevo capítulo en las investigaciones fiscales sobre el caso Ueno Bank. "
-            "Sin embargo, las acusaciones deberán ser analizadas dentro del proceso judicial correspondiente "
-            "y no constituyen una declaración de culpabilidad. "
-            "El caso vuelve a poner bajo atención pública la relación entre el sistema financiero, "
-            "las instituciones del Estado y los mecanismos de control sobre los recursos económicos en Paraguay."
+            "El presidente de Ucrania, Volodímir Zelenski, rechazó una propuesta de acuerdo de paz impulsada por Estados Unidos y el presidente Donald Trump, al considerar que su país no debe asumir los costos de una guerra iniciada por Rusia. "
+            "En una entrevista con Al Jazeera publicada este domingo 29 de noviembre, Zelenski afirmó que Ucrania está dispuesta a aceptar un alto el fuego a lo largo de las actuales líneas del frente como punto de partida para abrir nuevas negociaciones de paz. "
+            "Sin embargo, el mandatario ucraniano dejó claro que no aceptará un acuerdo que implique trasladar a Ucrania la responsabilidad económica y política por los daños provocados durante la invasión rusa. "
+            "La posición de Kiev representa un nuevo desafío para los esfuerzos diplomáticos de la administración de Donald Trump, que busca impulsar un acuerdo capaz de poner fin al conflicto armado. "
+            "Las negociaciones entre Washington, Moscú y Kiev continúan enfrentando importantes diferencias, especialmente en cuestiones territoriales, garantías de seguridad y las condiciones necesarias para alcanzar una paz duradera. "
+            "Ucrania busca garantías que eviten una nueva ofensiva rusa en el futuro, mientras que las condiciones planteadas por Moscú siguen generando desacuerdos con el Gobierno ucraniano. "
+            "El conflicto continúa teniendo consecuencias internacionales, con repercusiones sobre la seguridad europea, los mercados energéticos y las relaciones entre las principales potencias mundiales. "
+            "Por el momento, no existe un acuerdo definitivo que haya puesto fin a la guerra y las posiciones de los gobiernos involucrados siguen siendo un obstáculo para alcanzar una solución diplomática."
         ),
     },
 ]
-
 
 def main() -> None:
     if not NOTICIAS:

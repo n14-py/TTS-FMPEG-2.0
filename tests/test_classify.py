@@ -67,6 +67,20 @@ def test_la_fuente_abre_sin_ruta_de_linux():
     assert out.is_file() and out.stat().st_size > 1000
 
 
+def test_sin_metraje_hay_al_menos_dos_videos_propios():
+    from pathlib import Path
+    from ttsfmpeg2.formats.board import build
+    from ttsfmpeg2.models import Dossier, EventInfo
+    news = NewsItem(id="t", title="Imputan al exministro por el caso del banco",
+                    body="La fiscalía imputó al exministro. El caso sigue en los tribunales. No hay una condena.")
+    dossier = Dossier(news_id="t", headline=news.title, event=EventInfo(date_start="2026-11-28", place="Paraguay"))
+    board = build(news, dossier, [], [], Path("/tmp/gfx-motion"), None, type("S", (), {"brand_name": "NOTICIAS.LAT"})())
+    body = [s for s in board.scenes if s.role != "cierre"]
+    assert len(body) >= 2
+    assert all(s.visuals[0].type == "motion" for s in body)
+    assert {s.visuals[0].params["style"] for s in body} >= {"apertura", "puntos"}
+
+
 def test_no_inventa_la_cifra():
     news = NewsItem(id="n", title="Aranceles", body="El anuncio fija aranceles del 25% a los autos importados.")
     assert indicator(news)[0] == "25%"

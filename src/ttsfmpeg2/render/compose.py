@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..graphics import make
+from ..graphics import make, motion
 from ..models import Scene, Storyboard
 from ..tts.engine import write_ass
 from ..util.proc import media_duration, run
@@ -51,10 +51,13 @@ def _scene(scene: Scene, dest: Path, work: Path, settings) -> None:
     kind = make.kind_label(vis.params.get("kind") or vis.label or vis.visual_kind)
     cover = bool(vis.params.get("cover"))
     bar = make.overlay(work / "bar.png", settings.brand_name, kind, vis.credit or settings.brand_name, cover)
-    margin = 188 if cover else (86 if vis.type == "graphic" else 156)
+    margin = 188 if cover else (86 if vis.type in ("graphic", "motion") else 156)
     subs = write_ass(work / "subs.ass", scene.marks or [], margin_v=margin)
     params = vis.params
-    if vis.type in ("clip", "photo"):
+    if vis.type == "motion":
+        plate = motion.render(params, work / "plate.mp4", dur, settings.render_fps)
+        _with_bar(plate, scene.audio_path, bar, subs, dur, dest, settings)
+    elif vis.type in ("clip", "photo"):
         plate = _plate(vis.type, params, dur, work, cover, settings)
         _with_bar(plate, scene.audio_path, bar, subs, dur, dest, settings)
     else:

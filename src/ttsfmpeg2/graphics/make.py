@@ -181,6 +181,7 @@ def overlay(path: Path, brand: str, kind: str, credit: str, cover: bool = False)
 _KIND = {
     "event_footage": "EVENTO", "official_speech": "DISCURSO OFICIAL", "evento": "EVENTO",
     "archivo": "ARCHIVO", "ilustrativo": "ILUSTRATIVO", "grafico": "GRÁFICO", "documento": "DOCUMENTO",
+    "motion": "VIDEO PROPIO",
 }
 
 

@@ -59,6 +59,14 @@ def test_el_credito_no_arrastra_el_codec():
     ) == "President Trump Delivers Remarks on Auto Tariffs"
 
 
+def test_la_fuente_abre_sin_ruta_de_linux():
+    from ttsfmpeg2.graphics.make import font, font_path, title_card
+    assert font_path(True).is_file()
+    assert font(22, True).getlength("Ñandutí") > 10
+    out = title_card(__import__("pathlib").Path("/tmp/titulo-prueba.png"), "NOTICIAS.LAT", "Imputan al exministro", "INFORME")
+    assert out.is_file() and out.stat().st_size > 1000
+
+
 def test_no_inventa_la_cifra():
     news = NewsItem(id="n", title="Aranceles", body="El anuncio fija aranceles del 25% a los autos importados.")
     assert indicator(news)[0] == "25%"

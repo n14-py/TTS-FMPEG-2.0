@@ -9,9 +9,17 @@ from ..tts.engine import write_ass
 from ..util.proc import media_duration, run
 
 
+def _esc(path: Path) -> str:
+    # Barras normales: en Windows ffmpeg acepta C:/... y así no se come la contrabarra.
+    return str(path).replace("\\", "/").replace(":", "\\:").replace("'", r"\'")
+
+
 def _ass(path: Path) -> str:
-    escaped = str(path).replace("\\", "\\\\").replace(":", "\\:").replace("'", r"\'")
-    return f"ass='{escaped}'"
+    filt = f"ass='{_esc(path)}'"
+    fonts = make.font_dir()
+    if fonts is not None:
+        filt += f":fontsdir='{_esc(fonts)}'"
+    return filt
 
 
 def _encode(settings) -> list[str]:

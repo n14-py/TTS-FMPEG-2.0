@@ -13,12 +13,32 @@ INK = (244, 247, 251)
 MUTED = (154, 166, 189)
 GOLD = (232, 185, 49)
 RED = (200, 29, 37)
-_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+_BUNDLED = Path(__file__).resolve().parent / "fonts"
+
+
+def font_dir() -> Path | None:
+    """Carpeta con DejaVu, para las placas y para los subtítulos de ffmpeg."""
+    if (_BUNDLED / "DejaVuSans.ttf").is_file():
+        return _BUNDLED
+    return None
+
+
+def font_path(bold: bool = False) -> Path:
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    bundled = _BUNDLED / name
+    if bundled.is_file():
+        return bundled
+    windows = Path("C:/Windows/Fonts") / ("arialbd.ttf" if bold else "arial.ttf")
+    linux = Path("/usr/share/fonts/truetype/dejavu") / name
+    mac = Path("/System/Library/Fonts/Supplemental") / ("Arial Bold.ttf" if bold else "Arial.ttf")
+    for candidate in (linux, windows, mac):
+        if candidate.is_file():
+            return candidate
+    raise OSError(f"no hay fuente para dibujar el texto ({name})")
 
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(_BOLD if bold else _FONT, size)
+    return ImageFont.truetype(str(font_path(bold)), size)
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, fnt, width: int) -> list[str]:

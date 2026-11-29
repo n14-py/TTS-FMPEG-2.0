@@ -23,14 +23,25 @@ class FederalRegisterSource(Source):
                                        "trump", "biden", "arancel", "tariff", "proclam", "orden ejecutiva"))
 
     def search(self, q: SearchQuery, ctx: SearchContext) -> list[MediaCandidate]:
-        if "document" not in q.kinds or q.lang != "en":
+        if q.lang != "en" or not q.text or ctx.shared.get("fedreg_n", 0) >= 2:
             return []
+        ctx.shared["fedreg_n"] = ctx.shared.get("fedreg_n", 0) + 1
+        dated = bool(q.date and len(q.date) == 10)
+        out = self._rows(q, ctx, dated)
+        if dated and not out:
+            out = self._rows(q, ctx, False)
+        return out
+
+    def _rows(self, q: SearchQuery, ctx: SearchContext, dated: bool) -> list[MediaCandidate]:
         params = {"conditions[term]": q.text, "per_page": 6, "order": "relevance",
                   "fields[]": ["title", "document_number", "publication_date", "type", "pdf_url", "html_url",
                                "abstract", "agencies", "signing_date"]}
         if q.year:
             params["conditions[publication_date][gte]"] = f"{q.year}-01-01"
             params["conditions[publication_date][lte]"] = f"{q.year + 1}-12-31"
+        if dated:
+            params["conditions[signing_date][gte]"] = q.date
+            params["conditions[signing_date][lte]"] = q.date
         data = ctx.http.get_json(API, params=params, label=f"fedreg:{q.text[:40]}")
         out = []
         for d in data.get("results", []):

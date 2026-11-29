@@ -33,6 +33,9 @@ HOST_INTERVALS = {
     "api.openverse.org": 0.5,
     "earthquake.usgs.gov": 0.1,
     "www.federalregister.gov": 0.2,
+    "sepiasearch.org": 0.4,
+    "www.loc.gov": 0.35,
+    "tile.loc.gov": 0.25,
 }
 
 
@@ -58,7 +61,7 @@ class Http:
     # -- límite por host -----------------------------------------------------
     def _throttle(self, url: str) -> None:
         host = urlparse(url).netloc
-        interval = HOST_INTERVALS.get(host, 0.05)
+        interval = HOST_INTERVALS.get(host, 0.2)
         with self._glock:
             lock = self._locks.setdefault(host, threading.Lock())
         with lock:

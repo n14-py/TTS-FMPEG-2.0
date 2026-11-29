@@ -1,0 +1,113 @@
+"""Arma el storyboard: metraje verificado, fotos con licencia y gráficos propios."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..graphics import make
+from ..models import ClipChoice, Dossier, NewsItem, Scene, Storyboard, VisualItem
+from ..script.narration import chunks, indicator
+
+
+def build(news: NewsItem, dossier: Dossier, clips: list[ClipChoice], images: list[ClipChoice],
+          gfx: Path, http, settings) -> Storyboard:
+    gfx.mkdir(parents=True, exist_ok=True)
+    brand = settings.brand_name
+    parts = chunks(news, dossier)
+    clips_v: list[VisualItem] = []
+    photos_v: list[VisualItem] = []
+    pool: list[VisualItem] = []
+    for c in clips:
+        if not c.path:
+            continue
+        clips_v.append(VisualItem("clip", c.id, {
+            "path": c.path, "ss": c.start, "dur": max(0.5, c.end - c.start), "cover": c.treatment == "cover_lower",
+            "kind": c.label or "evento",
+        }, c.visual_kind or "evento", c.label, c.credit))
+    for im in images:
+        if not im.path:
+            continue
+        photos_v.append(VisualItem("photo", im.id, {"path": im.path, "kind": im.visual_kind},
+                                  im.visual_kind, im.visual_kind, im.credit))
+    while clips_v or photos_v:
+        if clips_v:
+            pool.append(clips_v.pop(0))
+        if photos_v:
+            pool.append(photos_v.pop(0))
+    graphics = _graphics(news, dossier, gfx, http, brand)
+    title = VisualItem("graphic", "titulo", {"path": str(make.title_card(
+        gfx / "titulo.png", brand, news.title, _kicker(news)))}, "grafico", "grafico", "Gráfico propio de Noticias.lat")
+    scenes = []
+    g = 0
+    for i, part in enumerate(parts):
+        # El último tramo muestra un gráfico propio (dato, mapa) si hay metraje antes.
+        if g < len(graphics) and i == len(parts) - 1 and (pool or i > 0):
+            vis = graphics[g]
+            g += 1
+        elif pool:
+            vis = pool.pop(0)
+        elif g < len(graphics):
+            vis = graphics[g]
+            g += 1
+        else:
+            vis = title
+        scenes.append(Scene(id=f"s{i:02d}", role=part["role"], narration=part["text"], visuals=[vis],
+                            lower_third=news.title if i == 0 else ""))
+    while g < len(graphics) and graphics[g].type == "map":
+        scenes.append(Scene(id=f"s{len(scenes):02d}", role="mapa", narration=_map_line(dossier), visuals=[graphics[g]]))
+        g += 1
+    lines = _credit_lines(scenes)
+    card = make.credits_card(gfx / "creditos.png", brand, lines)
+    scenes.append(Scene(id=f"s{len(scenes):02d}", role="cierre",
+                        narration="Estas son las fuentes de las imágenes. La atribución se mantiene.",
+                        visuals=[VisualItem("graphic", "creditos", {"path": str(card)}, "grafico", "grafico",
+                                            "Gráfico propio de Noticias.lat")]))
+    fmt = news.format_hint or "informe"
+    return Storyboard(news_id=news.id, format=fmt, theme="noticias", title=news.title, scenes=scenes,
+                      credits=[{"line": ln} for ln in lines],
+                      notes=["Los gráficos propios no se presentan como fotografías del acontecimiento."])
+
+
+def _graphics(news, dossier: Dossier, gfx: Path, http, brand: str) -> list[VisualItem]:
+    out = []
+    ind = indicator(news)
+    if ind and news.format_hint != "urgente":
+        path = make.indicator_card(gfx / "dato.png", brand, ind[0], ind[1])
+        out.append(VisualItem("graphic", "dato", {"path": str(path)}, "grafico", "grafico",
+                              "Cifra del texto de la noticia"))
+    if _wants_map(news, dossier) and dossier.event.coords:
+        lat, lon = dossier.event.coords
+        zoom = 8 if dossier.event.kind == "earthquake" else 5
+        path = make.map_card(gfx / "mapa.png", http, lat, lon, dossier.event.place or news.title, brand, zoom)
+        if path:
+            out.append(VisualItem("map", "mapa", {"path": str(path)}, "grafico", "grafico", "© OpenStreetMap"))
+    if news.format_hint == "cronologia" and dossier.event.date_start:
+        path = make.timeline_card(gfx / "tiempo.png", brand, dossier.event.date_start, news.title,
+                                  dossier.event.date_basis)
+        out.append(VisualItem("graphic", "tiempo", {"path": str(path)}, "grafico", "grafico", "Gráfico propio"))
+    return out
+
+
+def _wants_map(news: NewsItem, dossier: Dossier) -> bool:
+    return news.format_hint in ("internacional", "cronologia") or dossier.event.kind in ("earthquake", "war", "disaster")
+
+
+def _map_line(dossier: Dossier) -> str:
+    where = dossier.event.place or "el lugar del acontecimiento"
+    return f"El lugar de referencia es {where}."
+
+
+def _kicker(news: NewsItem) -> str:
+    return {"urgente": "URGENTE", "cronologia": "CRONOLOGÍA", "explicativo": "CLAVES",
+            "internacional": "INTERNACIONAL", "datos": "DATOS"}.get(news.format_hint or "", "INFORME")
+
+
+def _credit_lines(scenes: list[Scene]) -> list[str]:
+    """Solo lo que el video muestra. Un candidato descartado no aparece en los créditos."""
+    lines, seen = [], set()
+    for scene in scenes:
+        for vis in scene.visuals:
+            if vis.type == "graphic" or not vis.credit or vis.credit in seen:
+                continue
+            seen.add(vis.credit)
+            lines.append(vis.credit)
+    return lines or ["Sin material externo: solo gráficos propios de Noticias.lat."]

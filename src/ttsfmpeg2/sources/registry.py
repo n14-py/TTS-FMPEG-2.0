@@ -8,7 +8,9 @@ from .commons import CommonsSource
 from .federal_register import FederalRegisterSource
 from .gdelt import GdeltSource
 from .nasa import NasaSource
+from .loc import LocSource
 from .openverse import OpenverseSource
+from .peertube import PeerTubeSource
 from .stock import PexelsSource
 from .usgs import UsgsSource
 from .youtube import YouTubeOfficialSource, YouTubeSearchSource
@@ -24,6 +26,8 @@ ALL: dict[str, type[Source]] = {
     "youtube_official": YouTubeOfficialSource,
     "youtube_search": YouTubeSearchSource,
     "pexels": PexelsSource,
+    "peertube": PeerTubeSource,
+    "loc": LocSource,
 }
 
 

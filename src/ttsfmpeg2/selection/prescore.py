@@ -6,6 +6,7 @@ La licencia NO suma ni resta puntos: es una puerta independiente.
 from __future__ import annotations
 
 from ..models import Dossier, MediaCandidate
+from ..research.queries import mentions_topic
 from ..util.text import date_distance_days, norm
 
 TRUST = {"official": 1.0, "agency": 0.8, "institutional": 0.7, "community": 0.5, "unknown": 0.3}
@@ -71,6 +72,10 @@ def prescore(c: MediaCandidate, d: Dossier) -> MediaCandidate:
     score = 0.40 * text + 0.30 * ds + 0.15 * quality + 0.15 * trust
     if text == 0:
         score = min(score, 0.2)
+    on_topic = mentions_topic(hay, d.headline)
+    c.meta["topic_match"] = on_topic
+    if not on_topic:
+        score = min(score, 0.24)
     c.pre_score = round(score, 3)
     c.pre_breakdown = {"texto": round(text, 2), "fecha": round(ds, 2), "calidad": round(quality, 2),
                        "confianza_fuente": round(trust, 2)}

@@ -10,7 +10,52 @@ from __future__ import annotations
 import re
 
 from ..models import Dossier, Entity, SearchQuery
+from ..util.text import norm, tokens
 from .lexicon import KIND_TERMS
+
+# Palabras del texto en español que sí identifican el hecho en fuentes en inglés.
+# "tariffs" solo es demasiado amplio: hay muchas proclamas de aranceles el mismo mes.
+_GLOSS = {
+    "arancel": "tariff", "aranceles": "tariffs", "auto": "automobile", "autos": "automobiles",
+    "automovil": "automobile", "automoviles": "automobiles", "autoparte": "automobile",
+    "autopartes": "automobile", "petroleo": "oil", "crudo": "oil",
+}
+_GENERIC = {"tariff", "tariffs"}
+
+
+def content_terms(text: str) -> list[str]:
+    out = []
+    for tok in tokens(text):
+        en = _GLOSS.get(tok)
+        if en and en not in out:
+            out.append(en)
+    return out
+
+
+_TOPIC = {
+    "automobile": re.compile(r"\b(?:auto|autos|automobile|automobiles|automotive|automotriz|autopartes?)\b"),
+    "automobiles": re.compile(r"\b(?:auto|autos|automobile|automobiles|automotive|automotriz|autopartes?)\b"),
+    "oil": re.compile(r"\b(?:oil|petroleum|crudo|petroleo)\b"),
+}
+
+
+def has_specific_topic(headline: str) -> bool:
+    return any(t not in _GENERIC for t in content_terms(headline))
+
+
+def mentions_topic(text: str, headline: str) -> bool:
+    """El material nombra el objeto del hecho (autos, petróleo), no solo la palabra genérica (arancel)."""
+    specific = [t for t in content_terms(headline) if t not in _GENERIC]
+    if not specific:
+        return True
+    hay = norm(text)
+    for term in specific:
+        pat = _TOPIC.get(term)
+        if pat and pat.search(hay):
+            return True
+        if term in hay:
+            return True
+    return False
 
 
 def _label(e: Entity, lang: str) -> str:
@@ -35,6 +80,11 @@ def build_queries(d: Dossier, max_queries: int = 18) -> list[SearchQuery]:
     places = [p for p in d.places if p.qid][:2]
     orgs = [o for o in d.organizations if o.qid][:1]
     exact_date = ev.date_start if ev.date_start and len(ev.date_start) == 10 else None
+    words = content_terms(d.headline)
+    specific = [t for t in words if t not in _GENERIC]
+    topic = " ".join((specific + [t for t in words if t in _GENERIC])[:3])
+    if topic:
+        add(topic, "en", "documento", date=exact_date)
     year = ev.date_start[:4] if ev.date_start else ""
 
     for lang in d.languages:

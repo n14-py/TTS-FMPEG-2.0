@@ -41,7 +41,11 @@ def run_search(dossier: Dossier, http, settings: Settings, emit=lambda *a, **k: 
         if src.name in _QUERYLESS:
             tasks.append((src, dossier.queries[0] if dossier.queries else None))
             continue
-        qs = [q for q in dossier.queries if (not src.kinds or set(src.kinds) & set(q.kinds))]
+        if set(src.kinds) & {"video", "image", "audio"}:
+            qs = [q for q in dossier.queries if set(src.kinds) & set(q.kinds)]
+        else:
+            # Artículos y documentos oficiales no dependen del tipo de plano.
+            qs = sorted(dossier.queries, key=lambda q: (q.purpose != "documento", q.lang != "en"))
         for q in qs[: settings.max_queries_per_source]:
             tasks.append((src, q))
 

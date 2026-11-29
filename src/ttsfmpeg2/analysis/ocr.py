@@ -8,12 +8,13 @@ from ..util.text import norm
 
 _engine = None
 
-# Cadenas y marcas de medios: su presencia indica reportaje editorial de TERCEROS (se descarta,
-# nunca se recorta ni se tapa la marca de agua).
+# Cadenas de terceros: si aparecen, el plano es un reportaje ajeno y se descarta entero.
+# No se tapa su marca para reutilizarlo. Un rótulo inferior en material YA autorizado
+# (dominio público / CC BY) sí se recorta y se reemplaza por nuestro crédito.
 BROADCASTERS = [
     "cnn", "bbc", "fox news", "msnbc", "nbc news", "abc news", "cbs news", "sky news", "al jazeera", "euronews",
-    "france 24", "dw news", "rt", "telemundo", "univision", "telesur", "tn", "c5n", "tve", "nhk", "cctv", "cgtn",
-    "bloomberg", "reuters", "associated press", "afp", "newsmax", "pbs", "cnbc", "globo", "record", "telefe",
+    "france 24", "dw news", "telemundo", "univision", "telesur", "c5n", "tve", "nhk", "cctv", "cgtn",
+    "bloomberg", "reuters", "associated press", "afp", "newsmax", "cnbc", "globo", "record news", "telefe",
     "canal 13", "tv azteca", "televisa", "noticias caracol", "cnn en espanol", "ntn24", "wion", "i24news",
 ]
 BREAKING = ["breaking news", "breaking", "ultima hora", "en vivo", "live", "alerta", "noticias", "exclusive"]

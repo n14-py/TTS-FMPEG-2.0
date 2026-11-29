@@ -66,10 +66,13 @@ class Settings:
     api_cache_ttl_s: int = field(default_factory=lambda: _int("API_CACHE_TTL_S", 6 * 3600))
     keep_raw: bool = field(default_factory=lambda: _bool("KEEP_RAW", False))
     # --- búsqueda
-    enabled_sources: str = field(default_factory=lambda: _str("ENABLED_SOURCES", "commons,archive_org,nasa,openverse,usgs,federal_register,gdelt,youtube_official"))
+    enabled_sources: str = field(default_factory=lambda: _str(
+        "ENABLED_SOURCES",
+        "commons,archive_org,nasa,openverse,usgs,federal_register,gdelt,youtube_official,peertube,loc"))
     max_results_per_query: int = field(default_factory=lambda: _int("MAX_RESULTS_PER_QUERY", 12))
     max_queries_per_source: int = field(default_factory=lambda: _int("MAX_QUERIES_PER_SOURCE", 8))
-    max_candidates_to_download: int = field(default_factory=lambda: _int("MAX_CANDIDATES_TO_DOWNLOAD", 5))
+    max_candidates_to_download: int = field(default_factory=lambda: _int("MAX_CANDIDATES_TO_DOWNLOAD", 3))
+    max_video_minutes: int = field(default_factory=lambda: _int("MAX_VIDEO_MINUTES", 18))
     # --- licencias
     allow_sharealike: bool = field(default_factory=lambda: _bool("ALLOW_SHAREALIKE", False))
     allow_nasa_media: bool = field(default_factory=lambda: _bool("ALLOW_NASA_MEDIA", True))
@@ -79,11 +82,11 @@ class Settings:
     frame_interval_s: float = field(default_factory=lambda: _float("FRAME_INTERVAL_S", 4.0))
     shot_threshold: float = field(default_factory=lambda: _float("SHOT_THRESHOLD", 0.32))
     whisper_model: str = field(default_factory=lambda: _str("WHISPER_MODEL", "base"))
-    asr_max_seconds: int = field(default_factory=lambda: _int("ASR_MAX_SECONDS", 480))
+    asr_max_seconds: int = field(default_factory=lambda: _int("ASR_MAX_SECONDS", 120))
     asr_enabled: bool = field(default_factory=lambda: _bool("ASR_ENABLED", True))
     clip_enabled: bool = field(default_factory=lambda: _bool("CLIP_ENABLED", True))
     ocr_enabled: bool = field(default_factory=lambda: _bool("OCR_ENABLED", True))
-    ocr_max_frames: int = field(default_factory=lambda: _int("OCR_MAX_FRAMES", 120))
+    ocr_max_frames: int = field(default_factory=lambda: _int("OCR_MAX_FRAMES", 48))
     # --- selección
     accept_threshold: float = field(default_factory=lambda: _float("ACCEPT_THRESHOLD", 0.62))
     review_threshold: float = field(default_factory=lambda: _float("REVIEW_THRESHOLD", 0.45))

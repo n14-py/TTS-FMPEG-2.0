@@ -25,30 +25,51 @@ AD_CUES = ["subscribe", "suscribete", "sponsored", "patrocinado", "oferta", "buy
 def _get():
     global _engine
     if _engine is None:
-        from rapidocr_onnxruntime import RapidOCR
-        _engine = RapidOCR()
+        try:
+            from rapidocr import RapidOCR
+            _engine = ("v3", RapidOCR())
+        except Exception:
+            from rapidocr_onnxruntime import RapidOCR
+            _engine = ("v1", RapidOCR())
     return _engine
 
 
 def available() -> bool:
-    try:
-        import rapidocr_onnxruntime  # noqa: F401
-        return True
-    except Exception:
-        return False
+    for name in ("rapidocr", "rapidocr_onnxruntime"):
+        try:
+            __import__(name)
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def _triples(raw) -> list:
+    """Une el resultado viejo (lista de [caja, texto, confianza]) y el de rapidocr 3."""
+    if raw is None:
+        return []
+    if isinstance(raw, tuple) and raw and isinstance(raw[0], list):
+        return list(raw[0] or [])
+    boxes = getattr(raw, "boxes", None)
+    txts = getattr(raw, "txts", None)
+    scores = getattr(raw, "scores", None)
+    if boxes is None or txts is None or scores is None:
+        return []
+    return list(zip(boxes, txts, scores))
 
 
 def read(path: Path) -> list[dict]:
-    res, _ = _get()(str(path))
+    _, engine = _get()
     out = []
-    for box, text, conf in (res or []):
+    for box, text, conf in _triples(engine(str(path))):
         try:
             conf = float(conf)
         except (TypeError, ValueError):
             continue
-        if conf >= 0.55 and text.strip():
+        text = str(text or "").strip()
+        if conf >= 0.55 and text:
             ys = [p[1] for p in box]
-            out.append({"text": text.strip(), "conf": round(conf, 2), "y": round(min(ys), 1), "y2": round(max(ys), 1)})
+            out.append({"text": text, "conf": round(conf, 2), "y": round(min(ys), 1), "y2": round(max(ys), 1)})
     return out
 
 

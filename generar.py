@@ -1,8 +1,16 @@
 """Generar videos de noticias.
 
-Editá la lista NOTICIAS y ejecutá, desde esta carpeta:
+Editá la lista NOTICIAS y ejecutá, desde esta carpeta.
 
+Linux o macOS:
+
+    python3 -m pip install -e ".[ml]"
     python3 generar.py
+
+Windows (PowerShell). Ahí el comando es py, no python3:
+
+    py -m pip install -e ".[ml]"
+    py generar.py
 
 Cada noticia produce un MP4 en data/jobs/<id>/final.mp4
 y un informe en data/jobs/<id>/report.html.

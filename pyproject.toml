@@ -37,7 +37,7 @@ ttsfmpeg2 = "ttsfmpeg2.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ttsfmpeg2 = ["web/templates/*.html", "web/static/*", "data/*.yml"]
+ttsfmpeg2 = ["web/templates/*.html", "web/static/*", "data/*.yml", "graphics/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

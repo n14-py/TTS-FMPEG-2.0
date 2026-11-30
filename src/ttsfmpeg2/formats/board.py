@@ -20,7 +20,7 @@ def build(news: NewsItem, dossier: Dossier, clips: list[ClipChoice], images: lis
         if not c.path:
             continue
         clips_v.append(VisualItem("clip", c.id, {
-            "path": c.path, "ss": c.start, "dur": max(0.5, c.end - c.start), "cover": c.treatment == "cover_lower",
+            "path": c.path, "ss": c.start, "dur": max(0.5, c.end - c.start),
             "kind": c.label or "evento",
         }, c.visual_kind or "evento", c.label, c.credit))
     for im in images:
@@ -56,11 +56,6 @@ def build(news: NewsItem, dossier: Dossier, clips: list[ClipChoice], images: lis
         scenes.append(Scene(id=f"s{len(scenes):02d}", role="mapa", narration=_map_line(dossier), visuals=[graphics[g]]))
         g += 1
     lines = _credit_lines(scenes)
-    card = make.credits_card(gfx / "creditos.png", brand, lines)
-    scenes.append(Scene(id=f"s{len(scenes):02d}", role="cierre",
-                        narration="Estas son las fuentes de las imágenes. La atribución se mantiene.",
-                        visuals=[VisualItem("graphic", "creditos", {"path": str(card)}, "grafico", "grafico",
-                                            "Gráfico propio de Noticias.lat")]))
     fmt = news.format_hint or "informe"
     return Storyboard(news_id=news.id, format=fmt, theme="noticias", title=news.title, scenes=scenes,
                       credits=[{"line": ln} for ln in lines],
@@ -102,12 +97,13 @@ def _kicker(news: NewsItem) -> str:
 
 
 def _credit_lines(scenes: list[Scene]) -> list[str]:
-    """Solo lo que el video muestra. Un candidato descartado no aparece en los créditos."""
+    """Solo lo que el video muestra. Va a la descripción del archivo, no a la imagen."""
     lines, seen = [], set()
     for scene in scenes:
         for vis in scene.visuals:
             if vis.type == "graphic" or not vis.credit or vis.credit in seen:
                 continue
             seen.add(vis.credit)
-            lines.append(vis.credit)
+            kind = make.kind_label(vis.params.get("kind") or vis.label or vis.visual_kind)
+            lines.append(f"{kind} · {vis.credit}")
     return lines or ["Sin material externo: solo gráficos propios de Noticias.lat."]

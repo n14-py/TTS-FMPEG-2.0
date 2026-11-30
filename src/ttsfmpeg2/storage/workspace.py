@@ -12,6 +12,27 @@ from ..config import Settings
 log = logging.getLogger(__name__)
 
 
+def keep_only_final(job: Path, video: Path, media_cache: Path | None = None) -> None:
+    """Deja únicamente el mp4 final y borra fotos, clips y el resto del trabajo."""
+    video = video.resolve()
+    job = job.resolve()
+    if not video.is_file() or job not in video.parents:
+        raise RuntimeError("el video final no está dentro del trabajo")
+    for child in list(job.iterdir()):
+        if child.resolve() == video:
+            continue
+        if child.is_symlink() or child.is_file():
+            child.unlink(missing_ok=True)
+        else:
+            shutil.rmtree(child, ignore_errors=True)
+    if media_cache is not None:
+        media_cache = media_cache.resolve()
+        if media_cache.name == "media" and media_cache.is_dir():
+            shutil.rmtree(media_cache, ignore_errors=True)
+    if not video.is_file() or video.stat().st_size == 0:
+        raise RuntimeError("la limpieza no dejó el video final")
+
+
 class Workspace:
     def __init__(self, settings: Settings):
         self.s = settings

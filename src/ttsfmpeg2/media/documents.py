@@ -61,8 +61,7 @@ def _render_first_page(http, url: str, png: Path, max_bytes: int) -> None:
     finally:
         doc.close()
     canvas = Image.new("RGB", (1280, 720), (14, 21, 37))
-    # La barra de crédito ocupa la franja inferior: la página queda por encima.
-    page.thumbnail((1000, 470))
-    canvas.paste(page, ((1280 - page.width) // 2, 16))
+    page.thumbnail((1200, 680), Image.Resampling.LANCZOS)
+    canvas.paste(page, ((1280 - page.width) // 2, (720 - page.height) // 2))
     png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(png)

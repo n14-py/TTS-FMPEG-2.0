@@ -31,11 +31,11 @@ def test_acepta_discurso_oficial():
     assert d["label"] == "official_speech"
 
 
-def test_tapa_rotulo_en_material_autorizado():
+def test_no_recorta_el_rotulo_para_poner_credito():
     d = judge(_base(podium=0.4, face_ratio=0.2, meta_text=0.8, date_score=1, trust="official",
                     lower_third=True, ocr_chars=40))
     assert d["decision"] == "accept"
-    assert d["treatment"] == "cover_lower"
+    assert d["treatment"] == ""
 
 
 def test_otra_fecha_oficial_no_es_el_hecho():

@@ -1,4 +1,4 @@
-"""Gráficos propios (nunca se presentan como una foto del acontecimiento) y la barra de crédito."""
+"""Gráficos propios (nunca se presentan como una foto del acontecimiento)."""
 from __future__ import annotations
 
 import math
@@ -150,8 +150,10 @@ def map_card(path: Path, http, lat: float, lon: float, label: str, brand: str, z
     d = ImageDraw.Draw(canvas)
     d.ellipse((px - 14, py - 14, px + 14, py + 14), fill=RED, outline=INK, width=3)
     im, top = _base(brand)
-    map_im = canvas.resize((W - 128, 430))
-    im.paste(map_im, (64, 110))
+    # El mapa es cuadrado: se encaja sin estirarlo. El hueco lateral es fondo, no deformación.
+    map_im = canvas.copy()
+    map_im.thumbnail((W - 128, 430), Image.Resampling.LANCZOS)
+    im.paste(map_im, (64 + (W - 128 - map_im.width) // 2, 110))
     top.text((64, 560), label[:80], font=font(28, True), fill=INK)
     top.text((64, H - 70), "Mapa © OpenStreetMap · gráfico propio, no es una foto del hecho", font=font(22), fill=MUTED)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -159,20 +161,15 @@ def map_card(path: Path, http, lat: float, lon: float, label: str, brand: str, z
     return path
 
 
-def overlay(path: Path, brand: str, kind: str, credit: str, cover: bool = False) -> Path:
-    """Barra transparente. Si cover, la franja inferior tapa el rótulo ajeno y muestra el crédito."""
+def brand_mark(path: Path, brand: str) -> Path:
+    """Nombre del medio en una esquina. No lleva crédito ni de dónde salió la foto."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((36, 28, 36 + 18 + int(d.textlength(brand, font=font(20, True))) + 18, 68), radius=6, fill=(*RED, 230))
-    d.text((54, 36), brand, font=font(20, True), fill=(*INK, 255))
-    bar_h = 118 if cover else 96
-    d.rectangle((0, H - bar_h, W, H), fill=(8, 12, 24, 220 if cover else 180))
-    d.rectangle((0, H - bar_h, 8, H), fill=(*RED, 255))
-    d.text((28, H - bar_h + 12), kind[:28], font=font(22, True), fill=(*GOLD, 255))
-    y = H - bar_h + (48 if cover else 36)
-    for line in _wrap(d, credit, font(18), W - 56)[:2]:
-        d.text((28, y), line, font=font(18), fill=(*INK, 255))
-        y += 24
+    label = " ".join((brand or "").split())
+    if label:
+        tw = int(d.textlength(label, font=font(20, True)))
+        d.rounded_rectangle((36, 28, 36 + 18 + tw + 18, 68), radius=6, fill=(*RED, 230))
+        d.text((54, 36), label, font=font(20, True), fill=(*INK, 255))
     path.parent.mkdir(parents=True, exist_ok=True)
     im.save(path)
     return path

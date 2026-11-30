@@ -17,7 +17,11 @@ def create_app(settings: Settings) -> FastAPI:
         items = []
         if settings.jobs_dir.exists():
             for d in sorted(settings.jobs_dir.iterdir(), reverse=True):
-                if (d / "report.html").is_file():
+                if not d.is_dir():
+                    continue
+                if (d / "final.mp4").is_file():
+                    items.append(f'<li><a href="/jobs/{d.name}/final.mp4">{d.name}</a></li>')
+                elif (d / "report.html").is_file():
                     items.append(f'<li><a href="/jobs/{d.name}/report.html">{d.name}</a></li>')
         body = "<h1>Noticias.lat</h1>" + ("<ul>" + "".join(items) + "</ul>" if items else "<p>Todavía no hay videos.</p>")
         return f"<!doctype html><html lang='es'><meta charset='utf-8'><body style='font-family:sans-serif;background:#0e1525;color:#fff;padding:32px'>{body}</body></html>"

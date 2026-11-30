@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--json", dest="json_path", help="noticia en JSON")
     run.add_argument("--format", dest="format_hint", default=None)
     run.add_argument("--id", default=None)
-    sub.add_parser("serve", help="sirve los informes de los videos generados")
+    sub.add_parser("serve", help="sirve los videos generados")
     args = parser.parse_args(argv)
     settings = get_settings()
     if args.cmd == "serve":
@@ -30,7 +30,8 @@ def main(argv: list[str] | None = None) -> None:
         return
     news = _news(args)
     result = produce(news, settings)
-    print(json.dumps({"video": result["video"], "report": result["report"], "qa": result["qa"]}, ensure_ascii=False, indent=2))
+    print(json.dumps({"video": result["video"], "description": result["description"], "qa": result["qa"]},
+                     ensure_ascii=False, indent=2))
 
 
 def _news(args) -> NewsItem:

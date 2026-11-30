@@ -9,8 +9,7 @@ from ..util.text import norm
 _engine = None
 
 # Cadenas de terceros: si aparecen, el plano es un reportaje ajeno y se descarta entero.
-# No se tapa su marca para reutilizarlo. Un rótulo inferior en material YA autorizado
-# (dominio público / CC BY) sí se recorta y se reemplaza por nuestro crédito.
+# No se tapa su marca para reutilizarlo, ni se recorta el rótulo para poner un crédito.
 BROADCASTERS = [
     "cnn", "bbc", "fox news", "msnbc", "nbc news", "abc news", "cbs news", "sky news", "al jazeera", "euronews",
     "france 24", "dw news", "telemundo", "univision", "telesur", "c5n", "tve", "nhk", "cctv", "cgtn",

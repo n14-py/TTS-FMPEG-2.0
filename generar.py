@@ -4,8 +4,9 @@ Editá la lista NOTICIAS y ejecutá, desde esta carpeta:
 
     python3 generar.py
 
-Cada noticia produce un MP4 en data/jobs/<id>/final.mp4
-y un informe en data/jobs/<id>/report.html.
+Cada noticia produce un MP4 en data/jobs/<id>/final.mp4.
+Al terminar, esa carpeta solo conserva el video. Los créditos quedan
+en la descripción del archivo, no en la imagen.
 """
 from __future__ import annotations
 
@@ -57,7 +58,8 @@ def main() -> None:
         print(f"\n=== {title[:80]} ===", flush=True)
         result = produce(news)
         print(f"video:  {result['video']}", flush=True)
-        print(f"informe: {result['report']}", flush=True)
+        print("descripción:", flush=True)
+        print(result.get("description") or "", flush=True)
 
 
 if __name__ == "__main__":

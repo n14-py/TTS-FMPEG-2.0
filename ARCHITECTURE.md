@@ -118,17 +118,18 @@ escapes frágiles.
 ### 3.10 Etiquetado de procedencia visual
 Cada plano lleva un `visual_kind`: `evento` (material del acontecimiento),
 `archivo` (imagen de archivo del mismo tema), `ilustrativo`, `grafico`
-(datos/mapa/línea de tiempo), `documento`. El render **superpone la etiqueta
-correspondiente** ("ARCHIVO", "ILUSTRATIVO", "FUENTE: …") y los créditos
-exigidos por la licencia. No hay generación de "fotos" falsas.
+(datos/mapa/línea de tiempo), `documento`. El render no superpone esa
+etiqueta ni el crédito: la imagen entra a 1280×720 conservando la proporción.
+La atribución exigida por la licencia va en la descripción del MP4. No hay
+generación de "fotos" falsas.
 
 ## 4. Seguridad de recursos (lo que se conserva del original, mejorado)
 
 - Subprocesos sin shell, con timeout y *kill* del grupo (`util/proc.py`).
 - Guarda de disco/RAM por etapa (`storage/resources.py`).
 - Tope de bytes por descarga y de duración analizable; caché con LRU por tamaño.
-- Directorio de trabajo por job; limpieza al terminar (conserva solo lo
-  seleccionado/renderizado si `KEEP_RAW=0`) y *janitor* al arrancar.
+- Directorio de trabajo por job. Si el video sale bien, se borra todo salvo
+  el MP4 final, y también las descargas de `cache/media`. *Janitor* al arrancar.
 - Reintentos con *backoff* por etapa; las etapas son idempotentes y se reanudan.
 - Configuración 100 % por variables de entorno (`.env.example`).
 - Sin credenciales ni activos de terceros en el repositorio.

@@ -37,5 +37,10 @@ def check(video: Path, board: Storyboard, license_status: dict[str, str]) -> dic
             problems.append(f"{cid}: licencia {status or 'ausente'}")
     if not board.credits:
         problems.append("sin créditos")
+    tags = {str(k).lower(): str(v) for k, v in ((info.get("format") or {}).get("tags") or {}).items()}
+    note = "\n".join(tags.get(k, "") for k in ("comment", "description", "synopsis"))
+    folded = note.lower()
+    if "crédit" not in folded and "credito" not in folded:
+        problems.append("los créditos no quedaron en la descripción del video")
     return {"ok": not problems, "problems": problems, "duration": round(dur, 2),
             "bytes": video.stat().st_size, "used": used}

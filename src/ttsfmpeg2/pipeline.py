@@ -10,13 +10,13 @@ from .media.documents import add_document_pages
 from .media.download import choose_for_download, download_all
 from .models import NewsItem, dump_json, to_dict
 from .qa.checks import check
-from .render.compose import render
+from .render.compose import render, video_description
 from .research.dossier import research
 from .search.engine import run_search
 from .selection.clips import select_clips, select_images
 from .sources.base import SearchContext
 from .storage.resources import Resources
-from .storage.workspace import Workspace
+from .storage.workspace import Workspace, keep_only_final
 from .tts.engine import synthesize
 from .util.http import Http
 from .util.text import slugify
@@ -81,10 +81,13 @@ def _run(news, settings, log, job, http) -> dict:
     video = render(board, job, settings)
     licenses = {c.id: c.license_decision.status for c in candidates}
     qa = check(video, board, licenses)
-    dump_json(qa, job / "qa.json")
-    write_report(job, to_dict(news), to_dict(dossier), [to_dict(c) for c in candidates],
-                 {k: [to_dict(s) for s in v] for k, v in analyses.items()}, [to_dict(c) for c in clips], qa)
-    log("done", f"{video} qa={'ok' if qa['ok'] else qa['problems']}")
     if not qa["ok"]:
+        dump_json(qa, job / "qa.json")
+        write_report(job, to_dict(news), to_dict(dossier), [to_dict(c) for c in candidates],
+                     {k: [to_dict(s) for s in v] for k, v in analyses.items()}, [to_dict(c) for c in clips], qa)
+        log("done", f"{video} qa={qa['problems']}")
         raise RuntimeError("QA no aprobado: " + "; ".join(qa["problems"]))
-    return {"job_id": news.id, "video": str(video), "report": str(job / "report.html"), "qa": qa}
+    description = video_description(board)
+    keep_only_final(job, video, settings.cache_dir / "media")
+    log("done", str(video))
+    return {"job_id": news.id, "video": str(video), "qa": qa, "description": description}

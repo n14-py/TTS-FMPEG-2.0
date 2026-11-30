@@ -1,9 +1,9 @@
 """Clasificación de un tramo de video a partir de señales ya medidas.
 
 No descarga ni recorta. Decide si el tramo es el acontecimiento, un discurso
-oficial, un presentador, un anuncio o material ajeno, y si hay que tapar el
-rótulo inferior. Las marcas de cadenas de terceros no se tapan para reutilizar
-el plano: ese plano se descarta.
+oficial, un presentador, un anuncio o material ajeno. Las marcas de cadenas
+de terceros no se tapan: ese plano se descarta. Un rótulo inferior tampoco
+se recorta ni se tapa con un crédito.
 """
 from __future__ import annotations
 
@@ -46,11 +46,7 @@ def judge(f: dict) -> dict:
                         + 0.25 * meta * max(date_score, 0.35))
         if decision == "reject":
             relevance = min(relevance, 0.34)
-        treatment = ""
-        if decision == "accept" and not brands and (f.get("breaking") or (f.get("lower_third") and int(f.get("ocr_chars") or 0) >= 28)):
-            treatment = "cover_lower"
-            reasons.append("hay un rótulo inferior: se recorta esa franja y se tapa con el crédito de la fuente")
-        return {"label": label, "decision": decision, "reasons": reasons, "treatment": treatment,
+        return {"label": label, "decision": decision, "reasons": reasons, "treatment": "",
                 "confidence": round(confidence, 2), "relevance": round(relevance, 3)}
 
     if f.get("ad_ocr") or (ad >= 0.55 and event < 0.2):

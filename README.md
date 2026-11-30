@@ -1,6 +1,6 @@
 # TTS-FMPEG 2.0
 
-Motor de video para Noticias.lat. A partir del texto de una noticia busca material con licencia de reutilización, descarta planos que no son el hecho, narra con Microsoft Edge y entrega un MP4 con subtítulos y créditos.
+Motor de video para Noticias.lat. A partir del texto de una noticia busca material con licencia de reutilización, descarta planos que no son el hecho, narra con Microsoft Edge y entrega un MP4 con subtítulos. Los créditos van en la descripción del archivo, no sobre la imagen.
 
 ## Generar un video
 
@@ -11,7 +11,7 @@ PYTHONPATH=src python3 -m ttsfmpeg2.cli run \
   --date 2025-03-26
 ```
 
-El MP4 y un informe HTML quedan en `data/jobs/<id>/`. Para verlos:
+El MP4 queda en `data/jobs/<id>/final.mp4`. Al terminar se borra el resto de esa carpeta (audio, fotos, escenas) y también las descargas. Los créditos quedan en la descripción del MP4. Para verlos:
 
 ```bash
 PYTHONPATH=src python3 -m ttsfmpeg2.cli serve
@@ -34,13 +34,13 @@ No hay una sola fuente. En cada noticia se consultan, si están habilitadas:
 - YouTube de canales oficiales: solo para descubrir el video. No se descarga. Si existe en Commons, se usa esa copia.
 - Pexels, solo con `PEXELS_API_KEY` y siempre etiquetado como ilustrativo
 
-Si no hay plano utilizable, el video se arma con gráficos propios (cifra citada en la noticia, mapa de OpenStreetMap, créditos). Esos gráficos dicen que no son una foto del acontecimiento.
+Si no hay plano utilizable, el video se arma con gráficos propios (cifra citada en la noticia, mapa de OpenStreetMap). Esos gráficos dicen que no son una foto del acontecimiento.
 
 YouTube no se descarga: sus términos lo prohíben aunque el video declare una licencia Creative Commons.
 
 ## Qué se recorta y qué no
 
-Cada tramo se clasifica con planos, CLIP, OCR y, si el audio decodifica, Whisper. Se descarta un presentador de otra cadena, un anuncio o un reportaje ajeno: no se le tapa el logo para reutilizarlo. En material que sí se puede usar, un rótulo inferior se recorta y se cubre con la barra de crédito. La atribución de la fuente se queda en el plano y en la placa final.
+Cada tramo se clasifica con planos, CLIP, OCR y, si el audio decodifica, Whisper. Se descarta un presentador de otra cadena, un anuncio o un reportaje ajeno: no se le tapa el logo para reutilizarlo. La foto y el video entran enteros, sin estirarlos ni recortarlos para tapar un crédito. La atribución queda en la descripción del MP4.
 
 ## Qué se probó
 
